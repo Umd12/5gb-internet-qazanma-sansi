@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Yoxlanılır...</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background-color: #000;
+            color: #00ff00;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            user-select: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        #start-screen {
+            cursor: pointer;
+            padding: 40px;
+            border: 1px solid #00ff00;
+            background: rgba(0, 255, 0, 0.05);
+        }
+
+        /* Klassik Windows Error Pəncərəsi */
+        .win-error {
+            position: fixed;
+            width: 380px;
+            background-color: #f0f0f0;
+            border: 1px solid #666;
+            box-shadow: 4px 4px 15px rgba(0, 0, 0, 0.7);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 13px;
+            color: #000;
+            z-index: 9999;
+            animation: shake 0.15s ease-in-out;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-4px, 3px); }
+            50% { transform: translate(4px, -3px); }
+            75% { transform: translate(-3px, -2px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        .win-titlebar {
+            background: #ffffff;
+            color: #000;
+            padding: 6px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            font-size: 12px;
+        }
+
+        .win-close {
+            width: 24px;
+            height: 20px;
+            text-align: center;
+            line-height: 18px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .win-close:hover {
+            background: #e81123;
+            color: white;
+        }
+
+        .win-body {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Qırmızı X İkonu */
+        .error-icon {
+            width: 36px;
+            height: 36px;
+            background: #d93025;
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+            font-size: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            box-shadow: inset 0 -2px 4px rgba(0,0,0,0.2);
+        }
+
+        .win-footer {
+            background: #f0f0f0;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .win-btn {
+            background: #e1e1e1;
+            border: 1px solid #adadad;
+            padding: 4px 25px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .win-btn:hover {
+            background: #e5f1fb;
+            border-color: #0078d7;
+        }
+
+        /* Ekranın qırmızıya çalması (dramatik effekt) */
+        .glitch-bg {
+            animation: redFlash 0.5s infinite alternate;
+        }
+
+        @keyframes redFlash {
+            from { background-color: #000000; }
+            to { background-color: #300000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen" onclick="startPrank()">
+        <h2>⚠️ Diqqət: Sistem Yenilənməsi</h2>
+        <p>Davam etmək üçün ekrana klikləyin...</p>
+    </div>
+
+    <!-- Arxa fon səsi üçün fayl (GitHub-a error.mp3 adı ilə yüklə) -->
+    <audio id="bg-sound" src="error.mp3" loop></audio>
+
+    <script>
+        const errorMessages = [
+            { title: "System32 Error", text: "CRITICAL_PROCESS_DIED: C:\\Windows\\System32\\hal.dll faylı tapılmadı və ya silinib." },
+            { title: "Təhlükəsizlik Xəbərdarlığı", text: "Naməlum müdaxilə aşkarlandı! IP ünvanınız və fayllarınız sinxronizasiya olunur..." },
+            { title: "Disk Xətası (0x80070002)", text: "Sərt disk sektorları oxuna bilmir. Məlumatların itirilməsi riski: 98%" },
+            { title: "Firewall - Kritik", text: "Windows Defender dayandırıldı. 'Trojan.Win32.FakePrank' aktivləşdirildi." },
+            { title: "Yaddaş Daşması", text: "0x0000007E ünvanındakı təlimat yaddaşa müraciət edə bilmədi. Yaddaş 'read' ola bilməz." }
+        ];
+
+        let started = false;
+        let errorCount = 0;
+
+        function startPrank() {
+            if (started) return;
+            started = true;
+
+            document.getElementById("start-screen").style.display = "none";
+            document.body.classList.add("glitch-bg");
+
+            // Səsi başlat (fayl GitHub-da eyni qovluqda olmalıdır)
+            const audio = document.getElementById("bg-sound");
+            audio.play().catch(e => console.log("Səs faylı tapılmadı:", e));
+
+            // İlk xətanı dərhal çıxar
+            spawnError();
+
+            // Hər 0.4 saniyədən bir yeni xəta pəncərəsi əlavə et (maksimum 25 dənə)
+            const interval = setInterval(() => {
+                if (errorCount < 25) {
+                    spawnError();
+                } else {
+                    clearInterval(interval);
+                }
+            }, 400);
+        }
+
+        function spawnError() {
+            errorCount++;
+            const msg = errorMessages[Math.floor(Math.random() * errorMessages.length)];
+
+            const box = document.createElement("div");
+            box.className = "win-error";
+
+            // Ekranda təsadüfi koordinatlar
+            const maxX = Math.max(0, window.innerWidth - 390);
+            const maxY = Math.max(0, window.innerHeight - 170);
+            box.style.left = Math.floor(Math.random() * maxX) + "px";
+            box.style.top = Math.floor(Math.random() * maxY) + "px";
+
+            box.innerHTML = `
+                <div class="win-titlebar">
+                    <span>${msg.title}</span>
+                    <div class="win-close">✕</div>
+                </div>
+                <div class="win-body">
+                    <div class="error-icon">×</div>
+                    <div>${msg.text}</div>
+                </div>
+                <div class="win-footer">
+                    <button class="win-btn">OK</button>
+                </div>
+            `;
+
+            // "X" və ya "OK" basanda bağlamaq əvəzinə 2 təzə error açsın (daha qorxulu effekt)
+            const triggerMore = () => {
+                box.remove();
+                errorCount--;
+                if (errorCount < 30) {
+                    spawnError();
+                    spawnError();
+                }
+            };
+
+            box.querySelector(".win-close").onclick = triggerMore;
+            box.querySelector(".win-btn").onclick = triggerMore;
+
+            document.body.appendChild(box);
+        }
+    </script>
+</body>
+</html>
